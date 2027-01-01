@@ -1,51 +1,93 @@
 # The On-Time Illusion
 
-**Which carriers change rank when cancellations and diversions count against the schedule?**
+[![Flight reliability checks](https://github.com/phucdangiu3/the-on-time-illusion/actions/workflows/quality.yml/badge.svg?branch=main)](https://github.com/phucdangiu3/the-on-time-illusion/actions/workflows/quality.yml)
 
-In January 2025, **424,139** flights arrived on time without a diversion. Those same arrivals represent **81.21%** of completed, non-diverted flights and **78.58%** of all scheduled flights in the extract. The difference comes from 16,312 cancellations and 1,166 diversions.
+[Findings](docs/findings.md) · [SQL analysis](sql/01_flight_analysis.sql) · [Excel workbook](excel/Flight_Reliability.xlsx) · [Power BI project](powerbi/FlightReliability.pbip)
 
-## Why the ranking changes
+**Eight of 14 US reporting carriers changed rank when cancellations and diversions counted.** In January 2025, 424,139 flights arrived on time. That was **81.21%** of completed flights and **78.58%** of all scheduled flights. The 2.63 percentage point gap comes entirely from changing the denominator.
 
-Reporting carrier **YX** ranks third among completed flights and fifth across the schedule. It recorded 22,409 on-time arrivals. Counting its 1,119 cancellations and 31 diversions in the denominator changes the rate from 83.98% to 80.51%.
+![Network overview showing the two on-time rates and daily counts of cancelled and diverted flights](docs/network-overview.webp)
 
-| Reporting carrier | Among completed flights | Across the schedule | Rank change |
+## Which metric should an operations team use?
+
+Use **schedule reliability** to track the chance that a scheduled flight arrives on time. Pair it with **completed-flight punctuality** to isolate delays among flights that reached their intended destination without a diversion.
+
+| January 2025 | On-time arrivals | Flights counted | Rate |
 |---|---:|---:|---:|
-| YX | 83.98% | 80.51% | 3 → 5 |
-| DL | 80.68% | 78.27% | 9 → 7 |
-| OH | 74.52% | 67.65% | 13 → 14 |
+| Completed-flight punctuality | 424,139 | 522,269 | 81.21% |
+| Schedule reliability | 424,139 | 539,747 | 78.58% |
 
-**Operational use.** Track schedule reliability alongside punctuality. Review cancellations and diversions separately before prioritizing a carrier or airport for investigation. DL moves up two places even though its rate falls, because other carriers lose more ground.
+The schedule includes 16,312 cancellations and 1,166 diversions. An arrival exactly 15 minutes late counts as late. Each flight carries equal weight.
 
-## Metric definitions
+## Decisions the dashboard supports
 
-The [Bureau of Transportation Statistics](https://www.bts.gov/explore-topics-and-geography/topics/airline-time-performance-and-causes-flight-delays) measures arrival at the gate. A delay of exactly 15 minutes counts as late.
+| Decision | Evidence | Next action |
+|---|---|---|
+| Review carrier rankings | YX fell from 3rd to 5th. DL rose from 9th to 7th even as its rate fell. | Show both ranks and the underlying counts in monthly reviews. |
+| Allocate disruption support | DFW had 1,655 disruptions. SAV had the highest rate, 10.83%, among origins with at least 1,000 departures. | Use volume to plan workload and rate to prioritize investigation. |
+| Investigate routes | BOS to PBI reached 57.56% schedule reliability. The return direction reached 79.58%. | Compare departure windows and disruption dates in each direction. |
 
-| Metric | Calculation |
+<details>
+<summary><strong>View carrier rankings</strong></summary>
+
+![Carrier rankings and rate gaps for all 14 reporting carriers](docs/carrier-rankings.webp)
+
+</details>
+
+<details>
+<summary><strong>View airport and route risk</strong></summary>
+
+![Airport volume, disruption rates and directional route comparisons](docs/airport-route-risk.webp)
+
+</details>
+
+Open the [full analysis](docs/findings.md) for the morning versus evening comparison, delay severity and limitations. January alone cannot establish year-round performance or the cause of a disruption.
+
+## Explore the work
+
+| Artifact | What to inspect |
 |---|---|
-| Completed-flight punctuality | On-time arrivals ÷ (on-time arrivals + late arrivals) |
-| Schedule reliability | On-time arrivals ÷ all scheduled flights |
-| Gap in percentage points | Completed-flight punctuality minus schedule reliability, multiplied by 100 |
-| Places gained | Completed-flight rank minus schedule rank |
+| [Profiling and EDA](notebooks/01_Flight_Profiling_EDA.ipynb) | Duplicate keys, missing arrival delays and matched carrier-route comparisons |
+| [Cleaning and feature engineering](notebooks/02_Flight_Cleaning_Features.ipynb) | Mutually exclusive flight outcomes, departure windows and delay bands |
+| [PostgreSQL](sql/01_flight_analysis.sql) | One flight table, six aggregation levels, ranking windows and 12 business queries |
+| [Excel](excel/Flight_Reliability.xlsx) | Select a carrier in `Overview!C5`. The PivotTable and checks retain network scope. |
+| [Power BI](powerbi/) | Download the whole project and open `FlightReliability.pbip` in Power BI Desktop. Select **Home → Refresh** to load the embedded counts. |
+| [Automated checks](scripts/check_quality.py) | Reconcile the BTS source, CSV files, PostgreSQL rows and saved report data. |
 
-These are two analytical views of the same month. Both use the same numerator and count each reported flight once. A diverted flight stays in its own category even if it eventually reaches the intended airport. Ranks use unrounded rates across all 14 reporting carriers. Rates in the scorecard use a 0–100 scale. For an overall rate, divide the summed counts.
+## Data flow
 
-## Reproduce
+![BTS to Python and two notebooks, followed by PostgreSQL, Excel, Power BI and automated checks](docs/architecture.svg)
 
-Use Python 3.10 or later. The script uses only the standard library.
+The [US Bureau of Transportation Statistics](https://www.bts.gov/explore-topics-and-geography/topics/airline-time-performance-and-causes-flight-delays) publishes the [January 2025 reporting carrier archive](https://transtats.bts.gov/PREZIP/On_Time_Reporting_Carrier_On_Time_Performance_1987_present_2025_1.zip). This analysis covers 31 days, 329 origin airports and 5,649 directional routes. The source ZIP and generated CSVs stay outside Git.
+
+## Reproduce the analysis
+
+Use Python 3.12. From the repository root in Windows PowerShell, run the file-based pipeline first if you only need the notebooks and report checks.
 
 ```powershell
-python scripts/prepare_flights.py
+python -m venv .venv
+$py = ".\.venv\Scripts\python.exe"
+& $py -m pip install -r requirements.txt
+& $py scripts/run_pipeline.py --files-only
 ```
 
-The script reads the [BTS January 2025 reporting carrier archive](https://transtats.bts.gov/PREZIP/On_Time_Reporting_Carrier_On_Time_Performance_1987_present_2025_1.zip) from `data/raw/` or downloads it automatically. It verifies the 31 dates and 539,747 rows, checks status flags, and compares arrival delays with the BTS delay indicator.
+The [runner](scripts/run_pipeline.py) downloads the BTS archive on first use and reuses it from `data/raw/`. If BTS is temporarily unavailable, place the original ZIP there with its published filename. Each notebook runs in a fresh Python process. The checked-in notebooks and dashboard files stay unchanged.
 
-| Local file | Use |
-|---|---|
-| `data/processed/flights_2025_01.csv` | Flight-level data for airport, route and time-of-day analysis |
-| `outputs/carrier_scorecard.csv` | One row per carrier with outcome counts, rates and ranks |
+### Include PostgreSQL
 
-Git excludes downloaded data and generated outputs. In Excel, import the flight CSV through Power Query and keep the scheduled departure field as text to preserve leading zeros.
+Use PostgreSQL 15 or later on `127.0.0.1:5432` with `psql` on PATH. If you installed PostgreSQL 19 in its default Windows directory, the following block sets PATH for this session. Run the setup command once as the local administrator and choose a separate password for `flight_owner`.
 
-## Scope
+```powershell
+$env:Path = "C:\Program Files\PostgreSQL\19\bin;$env:Path"
+psql -X -h 127.0.0.1 -p 5432 -U postgres -d postgres -v ON_ERROR_STOP=1 -v setup=1 -f sql/01_flight_analysis.sql
+```
 
-This is a one-month comparison of reported US domestic flights. Every flight has equal weight. Route mix, airport exposure, weather and passenger volume can differ by carrier. A useful next check is to compare carriers serving the same routes at similar departure times.
+Run the full pipeline with one command after setup.
+
+```powershell
+& .\.venv\Scripts\python.exe scripts/run_pipeline.py
+```
+
+The SQL step loads an empty table or verifies that the existing records match. It stops on data drift. The final check compares all 22 fields per flight, 14 carrier scores and six SQL rollups against the January baseline. A successful run ends with `PIPELINE PASS | files + PostgreSQL + Q01-Q12`.
+
+The [GitHub Actions workflow](.github/workflows/quality.yml) runs the full pipeline on pushes to `main`, pull requests targeting `main` and manual runs. It uses a temporary database on the runner. The checks read stored Excel values and embedded Power BI data. They do not recalculate Excel formulas or execute DAX in Desktop.

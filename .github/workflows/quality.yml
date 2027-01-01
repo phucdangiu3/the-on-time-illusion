@@ -1,0 +1,56 @@
+name: Flight reliability checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: flight-quality-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  reconcile:
+    name: Rebuild January 2025 and verify reports
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install notebook dependencies
+        run: |
+          python -m pip install -r requirements.txt
+          python -m pip check
+      - name: Cache the BTS source after a successful run
+        uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5
+        with:
+          path: data/raw/On_Time_Reporting_Carrier_On_Time_Performance_1987_present_2025_1.zip
+          key: bts-2025-01-v1
+      - name: Create a temporary project database on the runner
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo systemctl start postgresql.service
+          password=$(openssl rand -hex 24)
+          echo "::add-mask::$password"
+          sudo -u postgres psql -X -v ON_ERROR_STOP=1 -d postgres <<SQL
+          CREATE ROLE flight_owner LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE PASSWORD '$password';
+          CREATE DATABASE on_time_illusion OWNER flight_owner;
+          SQL
+          passfile=$(mktemp "$RUNNER_TEMP/flight.XXXXXX")
+          printf '127.0.0.1:5432:on_time_illusion:flight_owner:%s\n' "$password" > "$passfile"
+          echo "PGPASSFILE=$passfile" >> "$GITHUB_ENV"
+      - name: Run Python, both notebooks, SQL and reconciliation
+        run: python scripts/run_pipeline.py
+      - name: Verify that tracked files did not change
+        run: git diff --exit-code HEAD --

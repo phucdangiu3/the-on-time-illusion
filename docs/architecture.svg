@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="830" viewBox="0 0 1280 830" role="img" aria-labelledby="title desc">
+  <title id="title">The On-Time Illusion data architecture</title>
+  <desc id="desc">The BTS archive feeds a Python extract and two notebooks. The project checks PostgreSQL rows, Excel cells and embedded Power BI counts against the same January 2025 flight data. GitHub Actions runs the pipeline.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#54708c"/></marker>
+    <style>
+      text{font-family:Inter,Arial,sans-serif;fill:#132f4a}
+      .title{font-size:36px;font-weight:700;letter-spacing:-.8px}
+      .label{font-size:16px;font-weight:700;letter-spacing:1.4px;fill:#006f66}
+      .head{font-size:25px;font-weight:700;letter-spacing:-.3px}
+      .body{font-size:20px;fill:#405970}
+      .code{font-family:Consolas,'Liberation Mono',monospace;font-size:17px;fill:#264f99}
+      .card{fill:white;stroke:#ccdce8;stroke-width:1.5}
+      .path{stroke:#54708c;fill:none;stroke-width:2.7;marker-end:url(#arrow)}
+      .dash{stroke:#54708c;fill:none;stroke-width:2.4;stroke-dasharray:6 6}
+      .tool{stroke:#365bbb;stroke-width:2.7;fill:none;stroke-linecap:round;stroke-linejoin:round}
+    </style>
+  </defs>
+  <rect width="1280" height="830" rx="18" fill="#f1f6fa"/>
+  <text x="40" y="43" class="label">THE ON-TIME ILLUSION   /   JANUARY 2025</text>
+  <text x="38" y="92" class="title">One flight record, two measures of punctuality</text>
+  <g transform="translate(1125 48) rotate(-12)">
+    <path d="M-114 24H-5" stroke="#86a2bc" stroke-width="3" stroke-dasharray="10 8"/>
+    <path d="M0 15L9 18L17 21H40L23 -8H34L69 21H96Q119 27 96 32H69L34 61H23L40 32H17L0 41H-5L1 27L-5 15Z" fill="#007d75"/>
+  </g>
+  <rect class="card" x="40" y="130" width="368" height="190" rx="13"/>
+  <rect class="card" x="456" y="130" width="368" height="190" rx="13"/>
+  <rect class="card" x="872" y="130" width="368" height="190" rx="13"/>
+  <path class="path" d="M409 225H451"/>
+  <path class="path" d="M825 225H867"/>
+  <text class="label" x="63" y="165">01   SOURCE</text>
+  <text class="head" x="63" y="207">US BTS archive</text>
+  <text class="body" x="63" y="247">539,747 scheduled flights</text>
+  <text class="body" x="63" y="278">31 days across 14 carriers</text>
+  <text class="label" x="479" y="165">02   EXTRACT</text>
+  <text class="head" x="479" y="207">Python</text>
+  <text class="body" x="479" y="247">Flight records and scorecard</text>
+  <text class="code" x="479" y="281">scripts/prepare_flights.py</text>
+  <text class="label" x="895" y="165">03   PROFILE AND CLEAN</text>
+  <text class="head" x="895" y="207">Two notebooks</text>
+  <text class="body" x="895" y="247">Validate keys and outcomes</text>
+  <text class="code" x="895" y="281">flights_clean.csv · 22 fields</text>
+  <path class="path" d="M1056 320V386H224V423"/>
+  <path class="path" d="M640 386V423"/>
+  <path class="path" d="M1056 386V423"/>
+  <circle cx="640" cy="386" r="5" fill="#54708c"/>
+  <circle cx="1056" cy="386" r="5" fill="#54708c"/>
+  <text class="body" x="40" y="362">Each output uses the same definitions for on-time, late, cancelled and diverted flights.</text>
+  <rect class="card" x="40" y="428" width="368" height="180" rx="13"/>
+  <rect class="card" x="456" y="428" width="368" height="180" rx="13"/>
+  <rect class="card" x="872" y="428" width="368" height="180" rx="13"/>
+  <g class="tool" transform="translate(64 451)">
+    <ellipse cx="16" cy="6" rx="16" ry="6"/><path d="M0 6V28C0 36 32 36 32 28V6M0 17C0 25 32 25 32 17"/>
+  </g>
+  <g class="tool" transform="translate(480 452)">
+    <rect width="34" height="30" rx="2"/><path d="M0 10H34M0 20H34M12 10V30M23 10V30"/>
+  </g>
+  <g class="tool" transform="translate(896 452)">
+    <path d="M0 31V18H7V31ZM13 31V9H20V31ZM26 31V0H33V31Z"/>
+  </g>
+  <text class="head" x="112" y="478">PostgreSQL</text>
+  <text class="body" x="63" y="523">Load flight-level rows</text>
+  <text class="body" x="63" y="557">6 rollups and 12 queries</text>
+  <text class="head" x="529" y="478">Excel</text>
+  <text class="body" x="479" y="523">434 carrier-day records</text>
+  <text class="body" x="479" y="557">Power Query and PivotTable</text>
+  <text class="head" x="944" y="478">Power BI</text>
+  <text class="body" x="895" y="523">434 carrier-days and 5,649</text>
+  <text class="body" x="895" y="557">routes in embedded tables</text>
+  <path class="dash" d="M224 609V646M640 609V646M1056 609V646"/>
+  <rect x="40" y="645" width="1200" height="146" rx="14" fill="#132f4a"/>
+  <text x="65" y="684" style="font-size:24px;font-weight:700;fill:#ffffff">Automated reconciliation</text>
+  <text x="1215" y="683" text-anchor="end" style="font-family:Consolas,monospace;fill:#88e9da;font-size:19px">python scripts/run_pipeline.py</text>
+  <text x="65" y="727" style="fill:#e4f0f9;font-size:20px">GitHub Actions rebuilds the data and checks SQL rows, carrier ranks and saved report values.</text>
+  <text x="65" y="760" style="fill:#e4f0f9;font-size:20px">Excel and Power BI refresh separately in their desktop applications.</text>
+</svg>
