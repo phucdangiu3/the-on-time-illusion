@@ -1,0 +1,4 @@
+# Local Power BI state and data caches
+**/.pbi/
+*.pbix
+*.pbit

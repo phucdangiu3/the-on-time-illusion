@@ -1,0 +1,86 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.0.0/schema.json",
+  "name": "50c9f7fe61a23e0c4b05",
+  "displayName": "Airport & Route Risk",
+  "displayOption": "FitToPage",
+  "height": 810,
+  "width": 1440,
+  "objects": {
+    "background": [
+      {
+        "properties": {
+          "color": {
+            "solid": {
+              "color": {
+                "expr": {
+                  "Literal": {
+                    "Value": "'#F0F5F9'"
+                  }
+                }
+              }
+            }
+          },
+          "transparency": {
+            "expr": {
+              "Literal": {
+                "Value": "0D"
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  "visualInteractions": [
+    {
+      "source": "b1aab1b8afc6f173988f",
+      "target": "81ef9a504476711f9150",
+      "type": "NoFilter"
+    },
+    {
+      "source": "81ef9a504476711f9150",
+      "target": "b1aab1b8afc6f173988f",
+      "type": "NoFilter"
+    },
+    {
+      "source": "b1aab1b8afc6f173988f",
+      "target": "314f9998b4f16cdbdc08",
+      "type": "NoFilter"
+    },
+    {
+      "source": "314f9998b4f16cdbdc08",
+      "target": "b1aab1b8afc6f173988f",
+      "type": "NoFilter"
+    },
+    {
+      "source": "b1aab1b8afc6f173988f",
+      "target": "df5d603dfb957623ee29",
+      "type": "NoFilter"
+    },
+    {
+      "source": "df5d603dfb957623ee29",
+      "target": "b1aab1b8afc6f173988f",
+      "type": "NoFilter"
+    },
+    {
+      "source": "81ef9a504476711f9150",
+      "target": "314f9998b4f16cdbdc08",
+      "type": "NoFilter"
+    },
+    {
+      "source": "314f9998b4f16cdbdc08",
+      "target": "81ef9a504476711f9150",
+      "type": "NoFilter"
+    },
+    {
+      "source": "81ef9a504476711f9150",
+      "target": "df5d603dfb957623ee29",
+      "type": "NoFilter"
+    },
+    {
+      "source": "df5d603dfb957623ee29",
+      "target": "81ef9a504476711f9150",
+      "type": "NoFilter"
+    }
+  ]
+}

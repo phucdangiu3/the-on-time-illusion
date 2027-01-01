@@ -1,0 +1,17 @@
+{
+  "name": "Flight reliability",
+  "dataColors": [
+    "#365BBB",
+    "#007D75",
+    "#C05222",
+    "#8295A9",
+    "#3F78AA",
+    "#B28C32"
+  ],
+  "background": "#FFFFFF",
+  "foreground": "#132F4A",
+  "tableAccent": "#007D75",
+  "good": "#007D75",
+  "bad": "#C05222",
+  "neutral": "#8295A9"
+}
